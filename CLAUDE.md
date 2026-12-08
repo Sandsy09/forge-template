@@ -10,8 +10,10 @@ test selection, pull requests, and releases live in
 
 - A direct [Copier](https://copier.readthedocs.io/) template for an updatable
   Python library.
-- A public Python composition engine with independent Library, CLI Application,
-  and Data Science archetypes plus optional platform and tooling components.
+- A public Python composition engine with Library, CLI Application, Data
+  Science, Streamlit, and Batch Job archetypes. The engine is the default
+  path for `create-forge new` and supports optional capabilities and a
+  GitHub platform component.
 
 The companion [`create-forge`](https://github.com/Sandsy09/create-forge)
 repository owns the CLI, interactive prompts, destination staging, filesystem
@@ -163,9 +165,9 @@ The full rationale and migration consequences live in
 
 ## Current state
 
-`forge-template 0.7.0` is the current published engine line. Its catalogue has
-sixteen components: five archetypes (`library`, `cli`, `data-science`,
-`streamlit`, `batch`), ten capabilities (`changelog`, `coverage`,
+`forge-template 0.7.0` is the current published engine line, paired with
+`create-forge 0.6.1`. Its catalogue has five archetypes (`library`, `cli`,
+`data-science`, `streamlit`, `batch`), ten capabilities (`changelog`, `coverage`,
 `documentation`, `dotenv-example`, `dependabot`, `jupyter`, `pre-commit`,
 `pyright`, `renovate`, and `scientific-python`), and the `github` platform.
 Data Science requires Jupyter; Documentation requires Library; Dependabot
@@ -187,10 +189,9 @@ acceptance matrix by
 its generated-project evidence by
 [docs/batch-validation.md](docs/batch-validation.md), and the published release
 is recorded in [docs/batch-provider-release.md](docs/batch-provider-release.md).
-That release adds no client batch support and makes no engine-default switch;
-`create-forge` adopts the line separately (CF-29.01). It also carries the engine
-decomposition and the copy-only scaffold tasks (Copier `>=9.6`), neither of which
-changes a client-observable contract.
+The companion CLI adopted Batch in `create-forge 0.6.0` and supports all five
+archetypes in `0.6.1`. The provider release also carries the engine
+decomposition and copy-only scaffold tasks for Copier `>=9.6`.
 
 The public engine supports component-manifest protocols 1–3, generation
 metadata, deterministic full-catalogue rendering, and reproducible update
