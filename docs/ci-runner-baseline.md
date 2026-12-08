@@ -216,37 +216,49 @@ labels passed.
 
 ## Promotion evidence
 
-Recorded for [#206](https://github.com/Sandsy09/forge-template/issues/206),
-which moved the baseline from `ubuntu-24.04` to `ubuntu-26.04`. GitHub had
-announced no deprecation of 24.04, so the full four-run window applied.
+Recorded for [#206](https://github.com/Sandsy09/forge-template/issues/206)
+and [PR #228](https://github.com/Sandsy09/forge-template/pull/228).
 
-### Criteria
+### Scheduled canaries
 
-The four most recent Monday scheduled runs of `runner-canary.yml` before the
-merge, each with all 11 jobs green (lint, the four direct-Copier
-combinations, `archetype`, both composition sweeps, `update-compat`, `wheel`
-and the released-client check). The image each reports in its "Set up job"
-log:
+All 11 jobs passed in each of the four most recent Monday scheduled runs
+of `runner-canary.yml` on `main`, including the four Copier scaffolds,
+archetype builds, both composition sweeps, Copier update compatibility and
+the wheel check. Image versions come from the setup log of each run's lint
+job.
 
 | Date | Run | Commit | Image | Version | Result |
 | --- | --- | --- | --- | --- | --- |
-| 28 Sep 2026 | [36424460795](https://github.com/Sandsy09/forge-template/actions/runs/36424460795) | `aa95786` | `ubuntu-26.04` | `20260920.143.1` | 11 of 11 green |
-| 5 Oct 2026 | [37317554418](https://github.com/Sandsy09/forge-template/actions/runs/37317554418) | `135845a` | `ubuntu-26.04` | `20260927.149.1` | 11 of 11 green |
-| 12 Oct 2026 | TBD | TBD | `ubuntu-26.04` | TBD | TBD |
-| 19 Oct 2026 | TBD | TBD | `ubuntu-26.04` | TBD | TBD |
+| 16 Nov 2026 | [43888620128](https://github.com/Sandsy09/forge-template/actions/runs/43888620128) | `829e2ca` | `ubuntu-26.04` | `20261111.82.6` | 11 of 11 green |
+| 23 Nov 2026 | [45226248283](https://github.com/Sandsy09/forge-template/actions/runs/45226248283) | `829e2ca` | `ubuntu-26.04` | `20261116.202.1` | 11 of 11 green |
+| 30 Nov 2026 | [46482641074](https://github.com/Sandsy09/forge-template/actions/runs/46482641074) | `829e2ca` | `ubuntu-26.04` | `20261122.9.1` | 11 of 11 green |
+| 7 Dec 2026 | [47889975178](https://github.com/Sandsy09/forge-template/actions/runs/47889975178) | `829e2ca` | `ubuntu-26.04` | `20261129.15.1` | 11 of 11 green |
 
-- Canary green on `main` HEAD: TBD.
-- No canary-attributed issue open: the only open `area:ci` issues were #206
-  itself and [#207](https://github.com/Sandsy09/forge-template/issues/207)
-  (Windows pinning); [#209](https://github.com/Sandsy09/forge-template/issues/209),
-  the 26.04 `/tmp` quota, was closed by #210.
+### Main and promotion checks
 
-### Validation of the promotion
+On 8 Dec 2026, the push canary passed all 11 jobs on `main` at `80d9756`.
+The run for `04c1fd4` was still running when this evidence was recorded.
+Confirm a green run on the latest `main` commit before merging.
+[Passing push canary][main-canary-80d9756] · [Newer push canary][main-canary-04c1fd4]
 
-Pull request TBD. The baseline jobs reported `ubuntu-26.04` and the
-rollback-lane canary `ubuntu-24.04`; TBD.
+The 26.04 `/tmp` quota issue was closed by its fix PR. Issue #207 tracks
+Windows runner pinning. [Quota issue][runner-issue-209] · [Fix][runner-pr-210] ·
+[Windows pinning][runner-issue-207]
 
-The only required status check stayed `All checks passed`. The `Linux (…)`
-and `Runner canary (…)` job-name prefixes changed, which the budget report
-and `ci_timings.py` already match for any `ubuntu-` version, so job history
-carried over.
+On the original PR head `31eba70`, protected CI and the rollback canary
+passed. Before merging #228, refresh the branch against `main` and verify
+protected CI on `ubuntu-26.04`, the rollback canary on `ubuntu-24.04`, and
+the validation budget.
+[Original CI][original-ci] · [Original canary][original-canary]
+
+The required check remains `All checks passed`. The validation budget
+and `ci_timings.py` match the `Linux (…)` and `Runner canary (…)` job-name
+prefixes across Ubuntu versions.
+
+[main-canary-80d9756]: https://github.com/Sandsy09/forge-template/actions/runs/48070420115
+[main-canary-04c1fd4]: https://github.com/Sandsy09/forge-template/actions/runs/48074171637
+[runner-issue-209]: https://github.com/Sandsy09/forge-template/issues/209
+[runner-pr-210]: https://github.com/Sandsy09/forge-template/pull/210
+[runner-issue-207]: https://github.com/Sandsy09/forge-template/issues/207
+[original-ci]: https://github.com/Sandsy09/forge-template/actions/runs/37994626057
+[original-canary]: https://github.com/Sandsy09/forge-template/actions/runs/37994626023
