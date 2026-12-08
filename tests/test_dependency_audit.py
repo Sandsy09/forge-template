@@ -22,6 +22,7 @@ from typing import Any
 
 import pytest
 import yaml
+from packaging.version import Version
 
 ROOT = Path(__file__).resolve().parents[1]
 _FIXTURES = ROOT / "tests" / "fixtures" / "dependency_audit"
@@ -643,6 +644,21 @@ def test_ci_audits_on_every_pull_request_and_gates_the_required_check() -> None:
     assert {"linux", "windows", "audit"} <= set(jobs["all-green"]["needs"])
     assert "scripts/audit_dependencies.py" in _run_steps(job)
     assert '--on-outage "$ON_OUTAGE"' in _run_steps(job)
+
+
+def test_workflows_and_lock_hook_use_the_same_patched_uv() -> None:
+    names = ("test-template.yml", "linux-checks.yml", "release.yml")
+    pins = {name: _workflow(name)["env"]["UV_VERSION"] for name in names}
+    pre_commit = yaml.safe_load(
+        (ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    )
+    pins["uv-lock hook"] = next(
+        repo["rev"]
+        for repo in pre_commit["repos"]
+        if repo["repo"] == "https://github.com/astral-sh/uv-pre-commit"
+    )
+    assert len(set(pins.values())) == 1, pins
+    assert Version(pins["test-template.yml"]) >= Version("0.13.4")
 
 
 def test_outage_policy_fails_on_schedule_and_dispatch_only() -> None:
