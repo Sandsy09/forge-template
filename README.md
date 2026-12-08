@@ -56,8 +56,8 @@ All five are available through `create-forge new` and support
 | Library | `library` | Installable package with three packaging modes. |
 | CLI Application | `cli` | Typer application, console command, and command tests. |
 | Data Science | `data-science` | Starter notebook and ignored data and model directories. Requires Jupyter. |
-| Streamlit | `streamlit` | Streamlit app with a test that renders the starter page. |
-| Batch Job | `batch` | Runnable job with tracked sample input and an execution test. |
+| [Streamlit](docs/streamlit-archetype.md) | `streamlit` | Streamlit app with a test that renders the starter page. |
+| [Batch Job](docs/batch-archetype.md) | `batch` | Runnable job with tracked sample input and an execution test. |
 
 Each includes a Python package, a uv lockfile, Ruff, mypy, pytest, and Poe
 tasks. Use `--capability jupyter` for notebook tooling and
