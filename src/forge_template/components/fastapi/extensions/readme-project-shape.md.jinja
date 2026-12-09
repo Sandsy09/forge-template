@@ -1,0 +1,14 @@
+## Usage
+
+Start the development server from the project root:
+
+```bash
+uv run poe run
+```
+
+The health endpoint is at <http://127.0.0.1:8000/health>.
+{% if options.fastapi.enable_docs -%}
+Try the interactive API docs at <http://127.0.0.1:8000/docs>.
+{% endif %}
+The ASGI application is available at `{{ project.package_name }}.app:app`.
+Run `uv run --locked poe check` to check the project without starting the server.

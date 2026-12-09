@@ -1,0 +1,22 @@
+"""Tests for the service."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from {{ project.package_name }}.app import app
+
+
+def test_health() -> None:
+    with TestClient(app) as client:
+        response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_documentation_routes(path: str) -> None:
+    with TestClient(app) as client:
+        response = client.get(path)
+
+    assert response.status_code == {{ 200 if options.fastapi.enable_docs else 404 }}

@@ -22,10 +22,9 @@ manifest, `library`; FT-08.04 added `cli`, FT-11.02/FT-11.03 added the
 first production capabilities, `jupyter` and `scientific-python`, FT-12.01
 added the third archetype, `data-science`, and FT-17.02/[ADR 0063](adr/0063-implement-the-github-platform.md)
 added the first `kind = "platform"` component, `github`. Discovery from current
-source returns
-sixteen components in lexical order, including the `streamlit` archetype
-(FT-20.01, first shipped in `0.6.0`) and the `batch` archetype (FT-28.01,
-first shipped in `0.7.0`).
+source returns seventeen components in lexical order, including `streamlit`
+(first shipped in `0.6.0`), `batch` (first shipped in `0.7.0`) and
+[`fastapi`](fastapi-archetype.md) (targeting `0.8.0`).
 The archetypes are independent and compose over the same implicit
 Foundation source; a ProjectSpec selects exactly one, plus any capabilities and
 platforms. The released Copier path

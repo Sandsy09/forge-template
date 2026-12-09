@@ -99,13 +99,20 @@ def test_normative_used_and_unused_points_are_pinned() -> None:
         assert named.get(point) is True, f"{point} must be listed as used"
 
 
-def test_batch_is_the_fifth_archetype_in_the_catalogue() -> None:
+def test_batch_is_in_the_production_catalogue() -> None:
     """FT-28.01 landed the component; this replaces the pre-implementation
     "not yet" tripwire with its positive form."""
     components = {c.id: c.kind for c in discover_components()}
     assert components.get("batch") == "archetype"
     archetypes = {cid for cid, kind in components.items() if kind == "archetype"}
-    assert archetypes == {"library", "cli", "data-science", "streamlit", "batch"}
+    assert archetypes == {
+        "library",
+        "cli",
+        "data-science",
+        "streamlit",
+        "batch",
+        "fastapi",
+    }
 
 
 def test_the_live_manifest_contributes_the_points_the_contract_marks_used() -> None:

@@ -68,6 +68,7 @@ def test_discovery_exposes_path_free_immutable_jupyter_descriptor() -> None:
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",
@@ -77,7 +78,7 @@ def test_discovery_exposes_path_free_immutable_jupyter_descriptor() -> None:
         "scientific-python",
         "streamlit",
     ]
-    jupyter = descriptors[9]
+    jupyter = next(d for d in descriptors if d.id == "jupyter")
     assert jupyter.name == "Jupyter"
     assert (
         jupyter.description == "Notebook authoring, execution, and validation tooling."

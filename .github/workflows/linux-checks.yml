@@ -123,7 +123,8 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Real generated-project proof for every production archetype (Library, CLI,
-  # Data Science, Streamlit, Batch) and capability composition -- tests/*_build.py,
+  # Data Science, Streamlit, Batch, FastAPI) and capability composition --
+  # tests/*_build.py, tests/test_fastapi_archetype.py,
   # tests/test_*_endpoints.py and tests/test_full_composition_build.py.
   # ---------------------------------------------------------------------------
   archetype:
@@ -155,12 +156,12 @@ jobs:
         run: uv run poe archetype
 
   # ---------------------------------------------------------------------------
-  # Exhaustive composition sweep -- plans and renders every one of the 3520
+  # Exhaustive composition sweep -- plans and renders every one of the 4160
   # valid selections the catalogue accepts (tests/composition_matrix.py),
   # replacing three prior hand-written literals that each still meant the
   # pre-Stage-17 ten, twice over (once against the direct engine, once
   # through an independent-client simulation). Pure in-memory engine calls,
-  # no build, no network -- but real cost: 7041 total cases (2 x 3520 + 1
+  # no build, no network -- but real cost: 8321 total cases (2 x 4160 + 1
   # tripwire). Both start alongside lint because they need only their own
   # checkout. The Linux workflow still requires lint and both requested sweeps
   # to pass. `uv run poe sweep` locally still runs both together.

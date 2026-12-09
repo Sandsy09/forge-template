@@ -54,6 +54,8 @@ projects (that lives under `template/{% if use_docs %}docs{% endif %}/`).
   published artefacts, the audit against the `0.6.0` line, the Copier-floor
   correction, the direct-Copier regression, and the provider hand-off to
   `create-forge`.
+- [fastapi-archetype.md](fastapi-archetype.md) — the FastAPI service shape,
+  documentation option, supported selections, and provider release checks.
 - [data-science-capabilities.md](data-science-capabilities.md) — the accepted
   optionless Jupyter tooling and optional Scientific Python dependency
   contracts, including both production capability implementations on `main`.

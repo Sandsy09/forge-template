@@ -360,6 +360,7 @@ def test_installed_engine_metadata_matches_the_reviewed_candidate(
     # FT-17.02 / ADR 0063 added the `github` platform; FT-17.03 / ADR 0064 the
     # eight tooling capabilities. All additive.
     assert payload["component_ids"] == [
+        "batch",
         "changelog",
         "cli",
         "coverage",
@@ -367,6 +368,7 @@ def test_installed_engine_metadata_matches_the_reviewed_candidate(
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",
@@ -377,6 +379,7 @@ def test_installed_engine_metadata_matches_the_reviewed_candidate(
         "streamlit",
     ]
     assert payload["component_versions"] == {
+        "batch": "1.0.0",
         "changelog": "1.0.0",
         "cli": "1.0.1",
         "coverage": "1.0.0",
@@ -384,6 +387,7 @@ def test_installed_engine_metadata_matches_the_reviewed_candidate(
         "dependabot": "1.0.0",
         "documentation": "1.0.0",
         "dotenv-example": "1.0.0",
+        "fastapi": "1.0.0",
         "github": "1.0.0",
         "jupyter": "1.0.0",
         "library": "1.0.1",

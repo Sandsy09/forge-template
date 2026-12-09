@@ -138,9 +138,10 @@ The built wheel itself is not pinned the same way — zip metadata (timestamps,
 compression) is not byte-reproducible across machines. `uv run poe
 check:wheel` during this validation built a 72,582-byte wheel, close to ADR
 0056's own 72,566-byte review measurement and the published `0.4.0` wheel's
-72,544 bytes. `scripts/check_wheel.py` now fails above a 131,072-byte (128
-KiB) ceiling around these figures, and continues to verify every required
-resource ships while repository-only tooling stays excluded.
+72,544 bytes. The wheel ceiling was 128 KiB during that validation. The
+check still verifies that every required resource ships and repository-only
+tooling stays excluded. The [FastAPI contract](fastapi-archetype.md) records
+the current wheel ceiling.
 
 ## What this does not prove
 

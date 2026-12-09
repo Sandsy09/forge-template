@@ -132,7 +132,7 @@ entrypoint, or arbitrary directory. This is a deliberate trust boundary:
 discovered manifests, option schemas, templates, and literal content were all
 reviewed as part of the installed engine distribution.
 
-The source catalogue holds three independent archetype manifests, `library`
+The first published archetype manifests were `library`
 (FT-08.02, the [Library archetype contract](library-archetype.md)), `cli`
 (FT-08.04, the [CLI Application archetype contract](cli-application-archetype.md)),
 and `data-science` (FT-12.01 /
@@ -140,17 +140,15 @@ and `data-science` (FT-12.01 /
 [Data Science archetype contract](data-science-archetype.md)), plus the
 optionless `jupyter` and `scientific-python` capabilities (FT-11.02 /
 [ADR 0050](adr/0050-production-jupyter-capability.md) and FT-11.03 / [ADR
-0051](adr/0051-production-scientific-python-capability.md)), and, on `main`
-only, the `github` platform (FT-17.02 /
+0051](adr/0051-production-scientific-python-capability.md)), and the `github`
+platform (FT-17.02 /
 [ADR 0063](adr/0063-implement-the-github-platform.md), released in `0.5.0`).
-Discovery returns sixteen components in lexical order: the fourteen of the
-published `0.5.0` catalogue plus the `streamlit` archetype (FT-20.01 /
-[ADR 0070](adr/0070-streamlit-archetype-implementation.md), first shipped in
-`0.6.0`) and the `batch` archetype (FT-28.01 /
-[ADR 0082](adr/0082-batch-archetype-implementation.md), first shipped in
-`0.7.0`), which sorts first. A ProjectSpec selects
-exactly one archetype and may independently select any capability and any
-platform; `data-science` requires `jupyter`.
+Discovery returns 17 components in lexical order. The catalogue includes the
+14 components from `0.5.0`, plus `streamlit` (released in `0.6.0`), `batch`
+(released in `0.7.0`), and [`fastapi`](fastapi-archetype.md) (targeting
+`0.8.0`). A ProjectSpec selects exactly one archetype and may independently
+select capabilities and platforms. The `data-science` archetype requires
+`jupyter`.
 [`forge-template 0.4.0`](https://github.com/Sandsy09/forge-template/releases/tag/v0.4.0)
 published the then five-component catalogue on
 [PyPI](https://pypi.org/project/forge-template/0.4.0/). The release preserves

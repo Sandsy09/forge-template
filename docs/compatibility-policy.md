@@ -164,6 +164,16 @@ line as `0.7.0` ([release record](batch-provider-release.md)):
 Full detail and the acceptance matrix live in
 [batch-compatibility-and-acceptance.md](batch-compatibility-and-acceptance.md).
 
+## Classified: the FastAPI transition
+
+[ADR 0084](adr/0084-fastapi-service-archetype.md) adds the `fastapi`
+archetype at component version `1.0.0`, on manifest protocol `2`. Its first
+public provider release is `0.8.0`, the next minor line. ProjectSpec,
+Foundation, option schema and generation metadata protocol support, and the
+public engine facade stay on their existing versions.
+[create-forge #274](https://github.com/Sandsy09/create-forge/issues/274) tracks
+adoption of the new minor line by the CLI.
+
 ## Generation metadata (`metadata_version`)
 
 [FT-15.02](https://github.com/Sandsy09/forge-template/issues/147)'s
@@ -312,7 +322,7 @@ rendered bytes.
 
 ## Current compatibility state
 
-Living snapshot, reviewed 2026-10-06. Advancing it in line with the rules
+Source snapshot, reviewed 2026-12-09. Advancing it in line with the rules
 above does not require a new ADR; a semantic change to those rules does (see
 "Ownership and change process").
 
@@ -329,6 +339,7 @@ above does not require a new ADR; a semantic change to those rules does (see
 | `scientific-python` component | `1.0.0` |
 | `streamlit` component | `1.0.0` (FT-20.01, first shipped in `0.6.0`, FT-20.04) |
 | `batch` component | `1.0.0` (FT-28.01, first shipped in `0.7.0`, FT-28.03) |
+| `fastapi` component | `1.0.0` (in source, targeting provider `0.8.0`) |
 | `github` component | `1.0.0` (first shipped platform, FT-17.02) |
 | `changelog` component | `1.0.0` (first shipped `manifest_version = 3`, FT-17.03) |
 | `coverage` component | `1.0.0` (FT-17.03) |

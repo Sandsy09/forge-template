@@ -128,6 +128,7 @@ def test_installed_catalogue_contains_the_production_components() -> None:
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",

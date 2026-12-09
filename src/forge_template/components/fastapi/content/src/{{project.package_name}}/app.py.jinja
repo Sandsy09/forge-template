@@ -1,0 +1,17 @@
+"""ASGI application and its health endpoint."""
+
+from fastapi import FastAPI
+
+_TITLE = {{ project.name | tojson if project.name.isascii() else project.name | pprint }}
+
+{% if options.fastapi.enable_docs -%}
+app = FastAPI(title=_TITLE)
+{%- else -%}
+app = FastAPI(title=_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
+{%- endif %}
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Report that the service is responding."""
+    return {"status": "ok"}

@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/forge-template)](https://pypi.org/project/forge-template/)
 
 Project templates and a Python composition engine for libraries, command-line
-applications, Data Science projects, Streamlit apps, and Batch jobs.
+applications, Data Science projects, Streamlit apps, Batch jobs, and FastAPI services.
 
 **[Read the Forge user guide](https://sandsy09.github.io/create-forge/)**
 for installation, project recipes, and troubleshooting.
@@ -48,8 +48,8 @@ the command, run `uv tool update-shell` and open a new terminal.
 
 ## Supported archetypes
 
-All five are available through `create-forge new` and support
-`create-forge update`.
+The released CLI pair above supports `create-forge new` and
+`create-forge update` for the following archetypes.
 
 | Archetype | `--archetype` | Generated starting point |
 | --- | --- | --- |
@@ -58,6 +58,10 @@ All five are available through `create-forge new` and support
 | Data Science | `data-science` | Starter notebook and ignored data and model directories. Requires Jupyter. |
 | [Streamlit](docs/streamlit-archetype.md) | `streamlit` | Streamlit app with a test that renders the starter page. |
 | [Batch Job](docs/batch-archetype.md) | `batch` | Runnable job with tracked sample input and an execution test. |
+
+The source provider also includes [FastAPI Service](docs/fastapi-archetype.md)
+for the `0.8.0` release. CLI support is tracked in
+[create-forge #274](https://github.com/Sandsy09/create-forge/issues/274).
 
 Each includes a Python package, a uv lockfile, Ruff, mypy, pytest, and Poe
 tasks. Use `--capability jupyter` for notebook tooling and
