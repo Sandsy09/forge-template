@@ -383,17 +383,9 @@ def test_contract_names_its_exclusions_literally() -> None:
 # --- axis state: all three axes ADR 0061 classified as moving have now moved
 
 
-def test_package_has_moved_to_the_0_7_line() -> None:
-    """FT-17.06 / ADR 0061 moved the package to ``0.5.0``, the cutover release;
-    FT-20.04 / ADR 0069 then moved it to ``0.6.0``, the Streamlit line; and
-    FT-28.03 / ADR 0081 moved it to ``0.7.0``, the batch line. This tripwire
-    turned over the way it did at ``0.6.0`` -- it asserted ``0.6.x`` until
-    that release."""
-    assert get_engine_info().package_version.startswith("0.7."), (
-        "package version is not on the 0.7 line -- FT-28.03 was expected to "
-        "release 0.7.0; revisit docs/batch-compatibility-and-acceptance.md "
-        "and this pin"
-    )
+def test_package_has_moved_to_the_fastapi_provider_line() -> None:
+    """ADR 0084 moves the provider to the 0.8 line for FastAPI."""
+    assert get_engine_info().package_version.startswith("0.8.")
 
 
 def test_manifest_protocol_three_is_published_and_backward_compatible() -> None:

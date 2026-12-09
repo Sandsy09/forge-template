@@ -145,7 +145,7 @@ platform (FT-17.02 /
 [ADR 0063](adr/0063-implement-the-github-platform.md), released in `0.5.0`).
 Discovery returns 17 components in lexical order. The catalogue includes the
 14 components from `0.5.0`, plus `streamlit` (released in `0.6.0`), `batch`
-(released in `0.7.0`), and [`fastapi`](fastapi-archetype.md) (targeting
+(released in `0.7.0`), and [`fastapi`](fastapi-archetype.md) (provider
 `0.8.0`). A ProjectSpec selects exactly one archetype and may independently
 select capabilities and platforms. The `data-science` archetype requires
 `jupyter`.
