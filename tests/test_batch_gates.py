@@ -194,7 +194,9 @@ def test_axis_cells_match_the_live_engine_as_the_component_lands() -> None:
     assert axes["Foundation extension points"][0] == str(
         len(foundation.extension_points)
     )
-    assert axes["Discovered components"][1] == str(len(discover_components()))
+    assert axes["Discovered components"][1] == str(
+        len([c for c in discover_components() if c.id != "fastapi"])
+    )
     assert "batch" in {c.id for c in discover_components()}
 
 
@@ -249,7 +251,9 @@ def test_the_projected_growth_matches_the_contract_arithmetic() -> None:
     batch_count = per_archetype["batch"]
 
     assert batch_count == per_archetype["cli"], "batch is cli-shaped"
-    assert len(live) == int(_constants()["COMPOSITION_COUNT_WITH_BATCH"])
+    assert sum(
+        count for archetype, count in per_archetype.items() if archetype != "fastapi"
+    ) == int(_constants()["COMPOSITION_COUNT_WITH_BATCH"])
     assert len(live) == EXPECTED_COMPOSITION_COUNT
     assert str(batch_count) in _text()
 

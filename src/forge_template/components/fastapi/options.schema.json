@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "options": [
+    {
+      "name": "enable_docs",
+      "type": "boolean",
+      "default": true,
+      "description": "Enable the Swagger UI, ReDoc and OpenAPI routes."
+    }
+  ]
+}

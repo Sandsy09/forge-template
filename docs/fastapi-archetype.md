@@ -52,7 +52,9 @@ contract.
   loopback health request from an installed wheel.
 - The provider wheel and sdist ship the manifest, option schema and templates.
   The independent client and engine composition sweeps cover all 4,160 valid
-  selections. The existing fingerprints pin earlier archetypes.
+  selections. The existing fingerprints pin earlier archetypes. The local
+  provider wheel measured 134,431 bytes with the FastAPI files. Its ceiling
+  is 136 KiB, and the sdist ceiling is 2 MiB.
 - The first public release follows the reviewed version bump and the provider's
   release checks. Downstream CLI adoption is tracked in
   [create-forge #274](https://github.com/Sandsy09/create-forge/issues/274).

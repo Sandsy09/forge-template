@@ -48,7 +48,8 @@ additions, no new content trees) to ~108 KB, FT-20.01 (the `streamlit` archetype
 to 113,503 bytes (sdist 792,271), FT-20.02 (its `run` task, configuration,
 ignore rule and README section) to 115,215 bytes (sdist ~795 KB), and FT-28.01
 (the `batch` archetype) to 128,922 bytes (sdist 1,177,768), still under
-the 128 KiB ceiling.
+the former 128 KiB ceiling. The FastAPI component (#248) took the wheel
+to 134,431 bytes, so its ceiling is 136 KiB.
 FT-17.05 measured the sdist at ~726 KB (it carries the full repo, unlike the
 wheel). Both ceilings are deliberately loose bounds, not tight pins -- archive
 metadata (timestamps, compression) makes an exact byte count
@@ -113,6 +114,10 @@ _MUST_CONTAIN = (
     "forge_template/components/documentation/options.schema.json",
     "forge_template/components/dotenv-example/component.toml",
     "forge_template/components/dotenv-example/content/",
+    "forge_template/components/fastapi/component.toml",
+    "forge_template/components/fastapi/options.schema.json",
+    "forge_template/components/fastapi/content/",
+    "forge_template/components/fastapi/extensions/",
     "forge_template/components/dotenv-example/extensions/",
     "forge_template/components/github/component.toml",
     "forge_template/components/github/content/",
@@ -149,9 +154,8 @@ _MUST_NOT_CONTAIN = (
     "forge_template/schema.py",
     "forge_template/github_actions.py",
 )
-# A generous ceiling around ADR 0056's 72,566-byte review measurement and the
-# published 0.4.0 wheel's 72,544 bytes -- see the module docstring.
-_MAX_WHEEL_BYTES = 131_072  # 128 KiB
+# Headroom for the measured provider wheel with FastAPI. See the docstring.
+_MAX_WHEEL_BYTES = 139_264  # 136 KiB
 # The sdist carries the full repository by design (see the module docstring),
 # so its ceiling is set around FT-17.05's ~726 KB measurement instead of the
 # wheel's -- a generous bound against the same unbounded-growth failure mode.
@@ -170,7 +174,7 @@ _SMOKE_IMPORT = (
     "ids = sorted(d.id for d in descriptors); "
     "assert ids == "
     "['batch', 'changelog', 'cli', 'coverage', 'data-science', 'dependabot', "
-    "'documentation', 'dotenv-example', 'github', 'jupyter', 'library', "
+    "'documentation', 'dotenv-example', 'fastapi', 'github', 'jupyter', 'library', "
     "'pre-commit', 'pyright', 'renovate', 'scientific-python', 'streamlit'], "
     "ids; "
     "spec = forge_template.parse_project_spec({"
@@ -217,6 +221,19 @@ _SMOKE_IMPORT = (
     "sorted(batch_rendered); "
     "assert 'smoke = \"smoke.job:main\"' in batch_rendered['pyproject.toml']; "
     "assert '/data/output.json' in batch_rendered['.gitignore']; "
+    "fastapi = forge_template.render_project(forge_template.parse_project_spec({"
+    "'protocol_version': 1, "
+    "'project': {'name': 'Smoke', 'package_name': 'smoke', "
+    "'repository_name': 'smoke', 'description': 'd', 'licence': 'mit', "
+    "'authors': [{'name': 'Smoke Test'}]}, "
+    "'python': {'minimum': '3.11', 'development': '3.13'}, "
+    "'components': {'archetype': 'fastapi', 'capabilities': [], "
+    "'platforms': []}, 'component_options': {'fastapi': {'enable_docs': False}}})); "
+    "service = {f.target: f.content.decode() for f in fastapi.files}; "
+    "assert {'src/smoke/app.py', 'src/smoke/py.typed', 'tests/test_app.py'} "
+    "<= set(service), sorted(service); "
+    "assert 'openapi_url=None' in service['src/smoke/app.py']; "
+    "assert 'uvicorn smoke.app:app' in service['pyproject.toml']; "
     "print('discovered:', ids); "
     "print('negotiated:', info.package_version, info.metadata_version); "
     "print('rendered:', len(project.files), 'files')"
