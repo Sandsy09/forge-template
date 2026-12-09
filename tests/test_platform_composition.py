@@ -11,9 +11,8 @@ honest:
 * every extension point the contract reserved is now published -- the three
   host-link points by FT-17.02, the two ``[dependency-groups]`` points by
   FT-17.03 -- and this file fails deliberately if any is walked back;
-* ``discover_components()`` returns exactly three archetypes, ten capabilities
-  and -- since FT-17.02 -- one platform (``github``), enforcing
-  FT-ROADMAP-01-EX-03's "no new archetype";
+* ``discover_components()`` exposes the expected archetype, capability and
+  platform IDs;
 * and a four-component synthetic catalogue -- overlaid on the *real* production
   catalogue with the *real* Foundation live, following FT-11.04's precedent --
   still proves the decided platform shape composes independently of the shipped
@@ -258,13 +257,13 @@ def test_contract_states_the_exclusion_and_the_archetype_set() -> None:
 # --- FT-ROADMAP-01-EX-03: no new archetype (turned over by FT-20.01) --------
 
 
-def test_discovery_is_five_archetypes_ten_capabilities_and_one_platform() -> None:
+def test_discovery_lists_production_components_by_kind() -> None:
     """Runs against the real installed catalogue -- no overlay. FT-17.02 added
     the first platform (``github``); FT-17.03 added the eight tooling
     capabilities. The v3 line added no archetype (FT-ROADMAP-01-EX-03), so the
     set stayed ``cli`` / ``data-science`` / ``library``; the v4 Streamlit line
     (FT-20.01 / ADR 0070) added ``streamlit``, and the v5 batch line
-    (FT-28.01 / ADR 0082) has since added ``batch``."""
+    (FT-28.01 / ADR 0082) added ``batch``. ADR 0084 added ``fastapi``."""
     by_kind: dict[str, list[str]] = {}
     for component in discover_components():
         by_kind.setdefault(component.kind, []).append(component.id)

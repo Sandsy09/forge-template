@@ -339,7 +339,7 @@ above does not require a new ADR; a semantic change to those rules does (see
 | `scientific-python` component | `1.0.0` |
 | `streamlit` component | `1.0.0` (FT-20.01, first shipped in `0.6.0`, FT-20.04) |
 | `batch` component | `1.0.0` (FT-28.01, first shipped in `0.7.0`, FT-28.03) |
-| `fastapi` component | `1.0.0` in source, targeting provider `0.8.0` |
+| `fastapi` component | `1.0.0` (in source, targeting provider `0.8.0`) |
 | `github` component | `1.0.0` (first shipped platform, FT-17.02) |
 | `changelog` component | `1.0.0` (first shipped `manifest_version = 3`, FT-17.03) |
 | `coverage` component | `1.0.0` (FT-17.03) |
