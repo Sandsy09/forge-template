@@ -161,8 +161,9 @@ jobs:
   # pre-Stage-17 ten, twice over (once against the direct engine, once
   # through an independent-client simulation). Pure in-memory engine calls,
   # no build, no network -- but real cost: 7041 total cases (2 x 3520 + 1
-  # tripwire). Split into two parallel jobs so the critical path is the slower
-  # one, not their sum; `uv run poe sweep` locally still runs both together.
+  # tripwire). Both start alongside lint because they need only their own
+  # checkout. The Linux workflow still requires lint and both requested sweeps
+  # to pass. `uv run poe sweep` locally still runs both together.
   # Measured cost (about 10.5 min for the independent-client sweep and 5.2 for
   # this one), the approved warn/fail limits and the tiers are in
   # docs/validation-budget.md and .github/validation-budgets.toml (FT-26.01,
@@ -171,7 +172,6 @@ jobs:
   sweep-composition:
     name: Composition sweep -- direct engine
     runs-on: ${{ inputs.runner }}
-    needs: lint
     if: ${{ inputs.sweeps }}
     outputs:
       cpu: ${{ steps.hardware.outputs.cpu }}
@@ -204,7 +204,6 @@ jobs:
   sweep-independence:
     name: Composition sweep -- independent client
     runs-on: ${{ inputs.runner }}
-    needs: lint
     if: ${{ inputs.sweeps }}
     outputs:
       cpu: ${{ steps.hardware.outputs.cpu }}

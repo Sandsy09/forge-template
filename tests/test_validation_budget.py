@@ -382,6 +382,12 @@ def test_the_sweeps_input_defaults_to_running_them() -> None:
     }
 
 
+def test_the_sweeps_can_start_in_parallel_with_lint() -> None:
+    linux = _workflow("linux-checks.yml")["jobs"]
+    for job_id in _SWEEP_JOBS:
+        assert "needs" not in linux[job_id], job_id
+
+
 def test_only_the_classifier_can_skip_the_sweeps_on_a_pull_request() -> None:
     jobs = _workflow("test-template.yml")["jobs"]
     assert "classify" in jobs["linux"]["needs"]
