@@ -54,6 +54,7 @@ def test_discovery_exposes_cli_with_library_and_capabilities() -> None:
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",

@@ -66,6 +66,7 @@ def test_discovery_exposes_data_science_between_cli_and_jupyter() -> None:
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",

@@ -272,6 +272,7 @@ def test_discovery_is_five_archetypes_ten_capabilities_and_one_platform() -> Non
         "batch",
         "cli",
         "data-science",
+        "fastapi",
         "library",
         "streamlit",
     ]

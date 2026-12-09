@@ -86,6 +86,7 @@ def test_discovery_exposes_path_free_immutable_scientific_descriptor() -> None:
         "dependabot",
         "documentation",
         "dotenv-example",
+        "fastapi",
         "github",
         "jupyter",
         "library",
