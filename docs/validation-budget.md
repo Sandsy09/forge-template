@@ -67,9 +67,9 @@ each limit is derived from.
 
 ### The dominant cost
 
-The critical path is `Lint template` (2.5 min) followed by the **independent-
-client sweep** (10.5 min): together the 13.0 minute run. The two sweeps are
-about 58% of all job-minutes, and the independent-client sweep alone is about
+The measured critical path was `Lint template` (2.5 min) followed by the
+**independent-client sweep** (10.5 min), for a 13.0 minute run. The two sweeps
+are about 58% of all job-minutes, and the independent-client sweep alone is about
 38% of them and 81% of the run's wall time. Each composition costs roughly
 **215 ms** in the independent-client sweep and **104 ms** in the direct-engine
 sweep, so cost is proportional to the composition count.
@@ -231,6 +231,20 @@ and nothing else was weakened.
 - **Forcing a full run.** Dispatch `Test template` on the branch
   (`gh workflow run test-template.yml --ref <branch>`): a dispatch always
   requires the sweeps.
+
+### Sweep scheduling and repeated work
+
+The direct and independent sweeps start alongside lint when required. Each
+checks out and tests the same revision independently. A lint failure still
+blocks the protected check. Parallel scheduling can spend sweep runner time
+on a change that fails lint.
+
+The independent client discovers public component descriptors once per test
+worker. For every valid composition it still resolves the selection, plans
+and renders through the public facade, and checks the bytes and the plan
+against a direct render. It uses the plan returned by that render.
+The direct sweep still calls the standalone planner and checks the recorded
+fingerprint for every composition.
 
 ### Evidence of zero silent omissions
 

@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from forge_template import (
+    ComponentDescriptor,
     ComponentOwner,
     FoundationOwner,
     GenerationPlan,
@@ -261,24 +262,28 @@ def _sweep_payload(composition: Composition) -> dict[str, object]:
     }
 
 
+@pytest.fixture(scope="module")
+def sweep_catalogue() -> tuple[ComponentDescriptor, ...]:
+    """Discover the public catalogue once per sweep worker."""
+    return discover_components()
+
+
 @pytest.mark.sweep
 @pytest.mark.parametrize("composition", valid_compositions(), ids=lambda c: c.slug)
 def test_downstream_client_renders_every_valid_composition_identically(
     composition: Composition,
+    sweep_catalogue: tuple[ComponentDescriptor, ...],
 ) -> None:
-    """Row I1
-    (docs/cutover-compatibility-and-acceptance.md#the-acceptance-matrix): an
-    independent client consuming only the public facade renders every valid
-    composition -- not just the ten
-    ``tests/test_composition_architecture_review.py`` checks -- byte-for-byte
-    identical to a direct engine call, with no Forge runtime dependency in the
-    result. Exhaustive over ``tests.composition_matrix.valid_compositions()``
-    (2880 as of FT-20.01); ``sweep``-marked so it rides
-    ``tests/test_composition_sweep.py``'s CI job rather than doubling the
-    fast suite's runtime.
+    """Compare independent and direct renders for every valid composition.
+
+    Row I1 of docs/cutover-compatibility-and-acceptance.md requires byte
+    parity and a Forge-free runtime. The independent client builds its own
+    spec and plan. The direct render already returns a plan, so compare both
+    client plans with it. The direct-engine sweep calls the standalone planner
+    for every composition.
     """
     payload = _sweep_payload(composition)
-    _, direct_plan, direct_project = _direct_generation(payload)
+    direct_project = render_project(parse_project_spec(payload))
     downstream = generate_from_policies(
         payload,
         policy_names=(),
@@ -287,8 +292,9 @@ def test_downstream_client_renders_every_valid_composition_identically(
             capabilities=frozenset(composition.capabilities),
             platforms=frozenset(composition.platforms),
         ),
+        catalogue=sweep_catalogue,
     )
-    assert downstream.plan == direct_plan
+    assert downstream.plan == downstream.project.plan == direct_project.plan
     assert _files(downstream.project) == _files(direct_project)
     _assert_no_forge_runtime_dependency(downstream.project)
 
