@@ -12,19 +12,13 @@ docs/batch-provider-release.md):
    modules and the package resources are present, and the check-only
    modules are absent.
 2. **A minimal independent client** (``tests/independent_client_probe.py``,
-   standard library + top-level ``forge_template`` only) observes exactly
-   the same catalogue, output fingerprints, update plans and structured
-   failures from all three installations -- and the fingerprints equal the
-   checked-in baseline.
-3. **The supported released client, on its own line and past it.**
-   ``create-forge 0.5.0`` from PyPI declares ``forge-template>=0.6,<0.7``,
-   so the ``0.7`` line is outside its range until ``CF-29.01`` widens it.
-   A positive control shows it still generates with the ``0.6`` engine it
-   resolves; with the candidate installed in its place, ``new`` must fail
-   closed before generating anything (exit ``3``, no destination), and
-   ``doctor`` must report the candidate's negotiation payload. Byte-identical
-   generation across the two engines is not asserted: no released client
-   supports ``0.7`` yet, so that proof moves to ``CF-29.01``.
+   standard library + top-level ``forge_template`` only) compares both candidate
+   installs. It also pairs shared compositions with the published 0.7.0
+   wheel and verifies the additive FastAPI descriptor and fingerprints.
+3. **The released client, on its own line and past it.** The published
+   create-forge 0.6.1 resolves a 0.7 engine for its positive control.
+   With the candidate installed, ``new`` refuses before generating and
+   ``doctor`` reports the out-of-range package with its protocol details.
 
 See docs/engine-internals.md#validation-evidence.
 """
@@ -56,7 +50,7 @@ from tests.released_provider import (
 
 if TYPE_CHECKING:
     import subprocess
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
 
 pytestmark = pytest.mark.pairing
 
@@ -67,9 +61,9 @@ PUBLISHED_WHEEL = ArtefactIdentity(
     size=128_920,
     sha256="edaf0604fbfdc746c5ba6c5bd4b42b080919b8fa421b04d6f08345b6d89e37a3",
 )
-RELEASED_CLIENT = "create-forge==0.5.0"
-# The engine range the released client declares; the `0.7` line is outside it.
-RELEASED_CLIENT_ENGINE_RANGE = "forge-template>=0.6,<0.7"
+RELEASED_CLIENT = "create-forge==0.6.1"
+# create-forge #274 tracks adoption of the 0.8 provider line.
+RELEASED_CLIENT_ENGINE_RANGE = "forge-template>=0.7,<0.8"
 
 PROBE = Path(__file__).parent / "independent_client_probe.py"
 
@@ -124,12 +118,14 @@ def _largest(archetype: str, *, without: frozenset[str] = frozenset()) -> Compos
     )
 
 
-def _probe_request() -> tuple[dict[str, Any], dict[str, Composition]]:
+def _probe_request(
+    archetypes: Iterable[str],
+) -> tuple[dict[str, Any], dict[str, Composition]]:
     """Per archetype: the smallest, smallest+github and the largest accepted
     composition, plus four update transitions between them."""
     chosen: dict[str, Composition] = {}
     transitions: dict[str, list[str]] = {}
-    for archetype in _archetypes():
+    for archetype in archetypes:
         small = _smallest(archetype)
         hosted = Composition(archetype, small.capabilities, ("github",))
         large = _largest(archetype)
@@ -270,33 +266,60 @@ def _observe(installation: Installation, request: dict[str, Any], cwd: Path) -> 
     return json.loads(observed.stdout)
 
 
-def test_independent_client_observes_identical_behaviour(
+def test_independent_client_observes_additive_release(
     installations: dict[str, Installation], tmp_path: Path
 ) -> None:
-    request, chosen = _probe_request()
-    observations = {
-        label: _observe(installation, request, tmp_path / label)
-        for label, installation in installations.items()
+    archetypes = _archetypes()
+    request, chosen = _probe_request(archetypes)
+    prior_request, prior_chosen = _probe_request(
+        archetype for archetype in archetypes if archetype != "fastapi"
+    )
+    published = _observe(
+        installations["published"], prior_request, tmp_path / "published"
+    )
+    candidate = _observe(
+        installations["candidate-wheel"], request, tmp_path / "candidate-wheel"
+    )
+    rebuilt = _observe(
+        installations["candidate-sdist"], request, tmp_path / "candidate-sdist"
+    )
+    assert candidate == rebuilt
+    assert not set(candidate["modules"]) & {
+        f"forge_template.{module}" for module in _CHECK_ONLY_MODULES
     }
 
-    published = observations["published"]
-    for label in ("candidate-wheel", "candidate-sdist"):
-        candidate = observations[label]
-        # Which private modules happen to be loaded is the one thing the
-        # decomposition changes, and it is not client-observable behaviour.
-        for key in sorted(set(published) | set(candidate)):
-            if key == "modules":
-                continue
-            assert candidate[key] == published[key], f"{label}: {key} differs"
-        loaded = set(candidate["modules"])
-        assert not loaded & {f"forge_template.{m}" for m in _CHECK_ONLY_MODULES}
+    published_info = published["engine_info"]
+    assert published_info["package_version"] == PUBLISHED_VERSION
+    assert candidate["engine_info"] == {
+        **published_info,
+        "package_version": _candidate_version(),
+    }
+    assert candidate["public_names"] == published["public_names"]
+    assert [item for item in candidate["catalogue"] if item["id"] != "fastapi"] == (
+        published["catalogue"]
+    )
+    (service,) = [item for item in candidate["catalogue"] if item["id"] == "fastapi"]
+    assert (service["kind"], service["version"]) == ("archetype", "1.0.0")
 
     recorded = load_fingerprints()
-    assert published["compositions"] == {slug: recorded[slug] for slug in chosen}
-    assert published["engine_info"]["package_version"] == PUBLISHED_VERSION
+    assert candidate["compositions"] == {slug: recorded[slug] for slug in chosen}
+    assert published["compositions"] == {slug: recorded[slug] for slug in prior_chosen}
     assert all(
-        entry["code"] != "did-not-raise" for entry in published["failures"].values()
+        candidate["transitions"][key] == value
+        for key, value in published["transitions"].items()
     )
+    failures = published["failures"]
+    unavailable = failures["unavailable-provider"]
+    assert candidate["failures"] == {
+        **failures,
+        "unavailable-provider": {
+            **unavailable,
+            "message": unavailable["message"].replace(
+                repr(PUBLISHED_VERSION), repr(_candidate_version())
+            ),
+        },
+    }
+    assert all(entry["code"] != "did-not-raise" for entry in failures.values())
 
 
 # --- 3. the supported released client -------------------------------------------
@@ -397,12 +420,12 @@ def _engine_version(installation: Installation, cwd: Path) -> str:
 def test_released_client_still_generates_on_its_own_engine_line(
     released_clients: dict[str, Installation], tmp_path: Path
 ) -> None:
-    """Positive control: the released client resolves a ``0.6`` engine and
+    """Positive control: the released client resolves a ``0.7`` engine and
     generates with it, so the failure asserted next is the version, not the
     environment."""
     published = released_clients["published"]
-    assert _engine_origin(published, tmp_path) == "False"
-    assert _engine_version(published, tmp_path).startswith("0.6.")
+    assert _engine_origin(published, tmp_path) == "True"
+    assert _engine_version(published, tmp_path).startswith("0.7.")
 
     parent = tmp_path / "control"
     parent.mkdir()
@@ -414,17 +437,13 @@ def test_released_client_still_generates_on_its_own_engine_line(
 def test_released_client_fails_closed_on_the_candidate_line(
     released_clients: dict[str, Installation], tmp_path: Path
 ) -> None:
-    """``create-forge 0.5.0`` declares ``forge-template>=0.6,<0.7``; the
-    candidate is on the ``0.7`` line, outside it. ``new`` must refuse before
-    generating anything: exit ``3``, the detected version and the supported
-    range in the message, and no destination. Byte-identical generation across
-    the two engines is ``CF-29.01``'s to prove once a client supports ``0.7``."""
+    """The released CLI rejects the 0.8 provider before creating output."""
     candidate = released_clients["candidate"]
     assert _engine_origin(candidate, tmp_path) == "True"
     version = _candidate_version()
     assert _engine_version(candidate, tmp_path) == version
 
-    for composition in (_smallest("library"), _smallest("batch")):
+    for composition in (_smallest("library"), _smallest("fastapi")):
         parent = tmp_path / "refused" / composition.slug
         parent.mkdir(parents=True)
         dest = parent / "project"
@@ -440,10 +459,7 @@ def test_released_client_fails_closed_on_the_candidate_line(
 def test_released_client_doctor_reports_the_candidate_negotiation(
     released_clients: dict[str, Installation], tmp_path: Path
 ) -> None:
-    """``doctor`` negotiates the protocols, not the package range, so it
-    reports the candidate healthy while ``new`` refuses it. That is the
-    released client's behaviour and is recorded, not asserted away; tightening
-    it is client work."""
+    """Doctor reports both the unsupported package and its known protocols."""
     installation = released_clients["candidate"]
     env = child_env(
         tmp_path / ".config", extra_path=venv_python(installation.venv).parent
@@ -457,15 +473,15 @@ def test_released_client_doctor_reports_the_candidate_negotiation(
         tmp_path,
         env=env,
     )
-    assert_success(result, context="create-forge doctor --json on the candidate")
+    assert result.returncode == 1, result.stdout + result.stderr
     report = json.loads(result.stdout)
     integration = report["integration"]
-    assert report["ok"] is True
+    assert report["ok"] is False
     assert integration["engine_package"] == _candidate_version()
     assert integration["engine_range"] == RELEASED_CLIENT_ENGINE_RANGE
     assert integration["projectspec_protocol"]["detected"] == "1"
     assert integration["component_manifest_protocol"]["detected"] == "1,2,3"
     assert integration["metadata_version"]["detected"] == 1
     checks = {check["name"]: check["ok"] for check in report["checks"]}
-    assert checks["engine"] is True
+    assert checks["engine"] is False
     assert checks["engine negotiation"] is True

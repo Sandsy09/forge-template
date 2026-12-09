@@ -59,8 +59,8 @@ The released CLI pair above supports `create-forge new` and
 | [Streamlit](docs/streamlit-archetype.md) | `streamlit` | Streamlit app with a test that renders the starter page. |
 | [Batch Job](docs/batch-archetype.md) | `batch` | Runnable job with tracked sample input and an execution test. |
 
-The source provider also includes [FastAPI Service](docs/fastapi-archetype.md)
-for the `0.8.0` release. CLI support is tracked in
+Provider `0.8.0` includes [FastAPI Service](docs/fastapi-archetype.md).
+CLI support is tracked in
 [create-forge #274](https://github.com/Sandsy09/create-forge/issues/274).
 
 Each includes a Python package, a uv lockfile, Ruff, mypy, pytest, and Poe
@@ -86,7 +86,7 @@ The direct Copier template generates an updatable Library from a Git tag.
 
 ```bash
 uvx copier copy gh:Sandsy09/forge-template copier-library \
-  --trust --vcs-ref v0.7.0 --defaults --data "project_name=Copier Library"
+  --trust --vcs-ref v0.8.0 --defaults --data "project_name=Copier Library"
 cd copier-library
 uv run poe check
 ```
@@ -103,7 +103,7 @@ from the project directory when you want to move to a newer tag.
 For your own generator or organisation-specific client:
 
 ```bash
-uv add "forge-template==0.7.0"
+uv add "forge-template==0.8.0"
 ```
 
 The [public engine API](docs/template-engine-api.md) discovers components,

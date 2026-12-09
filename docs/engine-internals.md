@@ -133,20 +133,17 @@ fresh virtual environments:
    - four structured failures;
    - `get_engine_info`, the public names and the whole catalogue.
 
-   The candidate and the published installation must report identical
-   observations, and the fingerprints must equal the checked-in baseline.
-3. **The supported released client, on its own line and past it.**
-   `create-forge 0.5.0` from PyPI declares `forge-template>=0.6,<0.7`, so the
-   `0.7` line is outside its range. A positive control shows it still
-   generates a `library` project with the `0.6` engine it resolves. With the
-   candidate wheel installed in its place, `create-forge new` must fail
-   closed before generating anything (exit `3`, the detected version and the
-   supported range in the message, no destination), for `library` and
-   `batch`. `create-forge doctor --json` must report the candidate's
-   negotiation payload; it negotiates protocols, not the package range, so it
-   reports the out-of-range engine healthy. At `0.6.0` this check compared
-   byte-identical generation across the two engines; no released client
-   supports `0.7` yet, so that comparison moves to CF-29.01.
+   The candidate wheel and sdist must give identical observations. The
+   published wheel provides the baseline for shared selections, update plans,
+   public names, protocols and structured failures. The candidate adds the
+   FastAPI descriptor, and all candidate fingerprints match the checked-in
+   baseline.
+3. **The released client, on its own line and past it.**
+   `create-forge 0.6.1` declares `forge-template>=0.7,<0.8`. The positive
+   control generates a Library project with a compatible provider. With the
+   candidate wheel installed, `create-forge new` refuses both `library` and
+   `fastapi` before creating output (exit 3). `create-forge doctor --json`
+   reports the out-of-range package and its protocol details (exit 1).
 
 A one-byte change to one rendered file fails check 2, naming the composition
 and the file.

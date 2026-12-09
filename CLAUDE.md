@@ -11,7 +11,8 @@ test selection, pull requests, and releases live in
 - A direct [Copier](https://copier.readthedocs.io/) template for an updatable
   Python library.
 - A public Python composition engine with Library, CLI Application, Data
-  Science, Streamlit, and Batch Job archetypes. The engine is the default
+  Science, Streamlit, Batch Job, and FastAPI Service archetypes. The engine
+  is the default
   path for `create-forge new` and supports optional capabilities and a
   GitHub platform component.
 
